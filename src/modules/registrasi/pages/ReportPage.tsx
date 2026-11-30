@@ -3,7 +3,10 @@ import { Registrasi } from "@/modules/models/registrasi";
 import { ReportKegiatan } from "@/modules/models/report_kegiatan";
 import { Component, ReactNode } from "react";
 import { Link, useParams } from "react-router";
-import { getRegistrasiById } from "../services/registrasi.service";
+import {
+  approveReport,
+  getRegistrasiById,
+} from "../services/registrasi.service";
 
 import {
   AllCommunityModule,
@@ -14,6 +17,7 @@ import {
 import { AgGridProvider, AgGridReact } from "ag-grid-react";
 import { RegistrasiAnggota } from "@/modules/models/registrasi_anggota";
 import TabelAnggotaRegistrasi from "../components/TabelAnggotaRegistrasi";
+import Swal from "sweetalert2";
 const modules = [AllCommunityModule];
 
 export default function ReportPage() {
@@ -60,7 +64,6 @@ class Report extends Component<ReportPageProps, ReportPageState> {
 
     try {
       const result = await getRegistrasiById(this.props.id);
-      console.log("Result : ", result);
 
       if (!result) {
         this.setState({
@@ -90,6 +93,28 @@ class Report extends Component<ReportPageProps, ReportPageState> {
 
   handleSearch = (value: string) => {
     this.setState({ quickFilter: value });
+  };
+  handleApprove = async (id: string) => {
+    Swal.fire({
+      title: "Approve report?",
+      showCancelButton: true,
+      confirmButtonText: "Approve",
+    }).then(async (result) => {
+      /* Read more about isConfirmed, isDenied below */
+
+      if (result.isConfirmed) {
+        try {
+          const result = await approveReport(id);
+          Swal.fire({
+            title: "Sukses!",
+            text: result.message,
+            icon: "success",
+          }).then(() => {
+            window.location.reload();
+          });
+        } catch (error: any) {}
+      }
+    });
   };
 
   getTipeColor(tipe?: string) {
@@ -129,69 +154,159 @@ class Report extends Component<ReportPageProps, ReportPageState> {
       minWidth: 230,
       flex: 1.5,
       autoHeight: true,
-      cellRenderer: (params: ICellRendererParams<ReportKegiatan>) => (
-        <div className="py-3">
-          <div className="font-semibold text-gray-800 dark:text-white/90">
-            {params.data?.nama_pic || "-"}
-          </div>
+      cellRenderer: (params: ICellRendererParams<ReportKegiatan>) => {
+        const nama = params.data?.nama_pic || "-";
 
-          <div className="mt-1 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              className="h-3.5 w-3.5 shrink-0"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
-              />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M8 7h8M8 11h8"
-              />
-            </svg>
-            Laporan kegiatan
+        const initial = nama
+          .split(" ")
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((word) => word[0].toUpperCase())
+          .join("");
+
+        return (
+          <div className="flex items-center gap-3 py-3">
+            {/* Avatar */}
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-sm font-bold text-white shadow-sm ring-1 ring-blue-500/10">
+              {initial || "?"}
+            </div>
+
+            {/* Informasi */}
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-semibold text-gray-800 dark:text-white/90">
+                {nama}
+              </div>
+
+              <div className="mt-1 inline-flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  className="h-3.5 w-3.5 shrink-0 text-blue-500"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M8 7h8M8 11h8"
+                  />
+                </svg>
+
+                <span>Laporan kegiatan</span>
+              </div>
+            </div>
           </div>
-        </div>
-      ),
+        );
+      },
     },
     {
       field: "nomor_hp_pic",
       headerName: "Nomor HP",
-      minWidth: 160,
+      minWidth: 190,
       flex: 1,
+      cellStyle: {
+        display: "flex",
+        alignItems: "center",
+      },
       cellRenderer: (params: ICellRendererParams<ReportKegiatan>) => {
         const nomorHp = params.data?.nomor_hp_pic;
 
         if (!nomorHp) {
-          return <span className="text-gray-400">Belum tersedia</span>;
+          return (
+            <div className="flex items-center gap-2 py-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 dark:bg-white/5">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  className="h-4 w-4 text-gray-400"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M10 18h4"
+                  />
+                </svg>
+              </div>
+
+              <span className="text-xs font-medium text-gray-400">
+                Belum tersedia
+              </span>
+            </div>
+          );
         }
 
+        const whatsappNumber = nomorHp.replace(/\D/g, "").replace(/^0/, "62");
+
         return (
-          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              className="h-4 w-4 shrink-0 text-emerald-600"
-              aria-hidden="true"
+          <div className="flex items-center gap-2.5 py-3">
+            {/* Icon */}
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 ring-1 ring-emerald-100 dark:bg-emerald-500/10 dark:ring-emerald-500/20">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M10 18h4"
+                />
+              </svg>
+            </div>
+
+            {/* Nomor HP */}
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-semibold text-gray-700 dark:text-white/90">
+                {nomorHp}
+              </div>
+
+              <div className="mt-0.5 text-[11px] font-medium text-gray-400">
+                Kontak PIC
+              </div>
+            </div>
+
+            {/* WhatsApp */}
+            <a
+              href={`https://wa.me/${whatsappNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Hubungi via WhatsApp"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-100 hover:shadow-sm dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
-              />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10 18h4" />
-            </svg>
-            <span>{nomorHp}</span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <path d="M20.52 3.48A11.78 11.78 0 0 0 12.04 0C5.51 0 .2 5.31.2 11.84c0 2.08.54 4.12 1.57 5.92L.1 23.9l6.3-1.65a11.82 11.82 0 0 0 5.64 1.43h.01c6.53 0 11.84-5.31 11.84-11.84 0-3.16-1.23-6.13-3.37-8.36ZM12.05 21.7h-.01a9.83 9.83 0 0 1-5.01-1.37l-.36-.22-3.74.98.99-3.65-.24-.38a9.84 9.84 0 0 1-1.51-5.22c0-5.43 4.42-9.85 9.86-9.85a9.78 9.78 0 0 1 6.96 2.89 9.83 9.83 0 0 1 2.89 6.97c0 5.43-4.42 9.85-9.82 9.85Zm5.41-7.37c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.51-1.78-1.69-2.08-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.1 4.5.71.31 1.27.5 1.7.64.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z" />
+              </svg>
+            </a>
           </div>
         );
       },
@@ -271,9 +386,59 @@ class Report extends Component<ReportPageProps, ReportPageState> {
       },
     },
     {
+      headerName: "Status",
+      field: "status",
+      width: 160,
+      cellRenderer: (params: any) => {
+        const status = params.value;
+
+        return (
+          <div className="flex items-center h-full">
+            {status === "APPROVE" ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200">
+                <svg
+                  className="w-3.5 h-3.5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                APPROVE
+              </span>
+            ) : status === "REVIEW" ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 ring-1 ring-amber-200">
+                <svg
+                  className="w-3.5 h-3.5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                REVIEW
+              </span>
+            ) : (
+              <span className="text-gray-400 text-xs">-</span>
+            )}
+          </div>
+        );
+      },
+    },
+    {
       headerName: "Aksi",
-      minWidth: 120,
-      maxWidth: 140,
+      minWidth: 220,
+      maxWidth: 240,
       pinned: "right",
       sortable: false,
       filter: false,
@@ -289,31 +454,102 @@ class Report extends Component<ReportPageProps, ReportPageState> {
         if (!report) return null;
 
         return (
-          <Link
-            to={`/registrasi/report-kegiatan/${report.id}`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              className="h-4 w-4"
-              aria-hidden="true"
+          <div className="flex items-center justify-center gap-2">
+            {/* Detail */}
+            <Link
+              to={`/registrasi/report-kegiatan/${report.id}`}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"
-              />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-            Detail
-          </Link>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"
+                />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              Detail
+            </Link>
+
+            {/* Approve */}
+            <button
+              type="button"
+              onClick={() => this.handleApprove(params.data?.id!)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="m5 12 4 4L19 6"
+                />
+              </svg>
+              Approve
+            </button>
+          </div>
         );
       },
     },
+    // {
+    //   headerName: "Aksi",
+    //   minWidth: 120,
+    //   maxWidth: 140,
+    //   pinned: "right",
+    //   sortable: false,
+    //   filter: false,
+    //   resizable: false,
+    //   cellStyle: {
+    //     display: "flex",
+    //     alignItems: "center",
+    //     justifyContent: "center",
+    //   },
+    //   cellRenderer: (params: ICellRendererParams<ReportKegiatan>) => {
+    //     const report = params.data;
+
+    //     if (!report) return null;
+
+    //     return (
+    //       <Link
+    //         to={`/registrasi/report-kegiatan/${report.id}`}
+    //         className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+    //       >
+    //         <svg
+    //           xmlns="http://www.w3.org/2000/svg"
+    //           viewBox="0 0 24 24"
+    //           fill="none"
+    //           stroke="currentColor"
+    //           strokeWidth="1.8"
+    //           className="h-4 w-4"
+    //           aria-hidden="true"
+    //         >
+    //           <path
+    //             strokeLinecap="round"
+    //             strokeLinejoin="round"
+    //             d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"
+    //           />
+    //           <circle cx="12" cy="12" r="3" />
+    //         </svg>
+    //         Detail
+    //       </Link>
+    //     );
+    //   },
+    // },
   ];
 
   defaultColDef: ColDef<ReportKegiatan> = {
@@ -858,227 +1094,3 @@ class Report extends Component<ReportPageProps, ReportPageState> {
     );
   }
 }
-
-// Lama
-
-// import ComponentCard from "@/components/common/ComponentCard";
-// import { Registrasi } from "@/modules/models/registrasi";
-// import { Component, ReactNode, useMemo } from "react";
-// import { Link, useParams } from "react-router";
-// import { getRegistrasiById } from "../services/registrasi.service";
-// import {
-//   AllCommunityModule,
-//   ColDef,
-//   ICellRendererParams,
-// } from "ag-grid-community";
-// import { AgGridProvider, AgGridReact } from "ag-grid-react";
-// import { ReportKegiatan } from "@/modules/models/report_kegiatan";
-// import Button from "@/components/ui/button/Button";
-
-// const modules = [AllCommunityModule];
-
-// export default function Report() {
-//   const { id } = useParams();
-
-//   return <ReportPage id={id} />;
-// }
-
-// interface ReportPageState {
-//   registrasi: Registrasi | null;
-//   loading: boolean;
-// }
-
-// interface ReportPageProps {
-//   id: string | undefined;
-// }
-
-// class ReportPage extends Component<ReportPageProps, ReportPageState> {
-//   state: ReportPageState = {
-//     registrasi: null,
-//     loading: true,
-//   };
-//   async componentDidMount() {
-//     const result = await getRegistrasiById(this.props.id);
-//     console.log(result);
-//     this.setState({ registrasi: result, loading: false });
-//   }
-
-//   colDefs: ColDef<ReportKegiatan>[] = [
-//     {
-//       headerName: "No",
-//       width: 70,
-//       minWidth: 70,
-//       maxWidth: 70,
-//       pinned: "left",
-//       sortable: false,
-//       filter: false,
-//       resizable: false,
-//       valueGetter: (params) => (params.node?.rowIndex ?? 0) + 1,
-//       cellStyle: {
-//         display: "flex",
-//         alignItems: "center",
-//         justifyContent: "center",
-//       },
-//     },
-//     {
-//       field: "nama_pic",
-//       headerName: "Nama PIC",
-//       flex: 1.4,
-//       minWidth: 220,
-//       cellRenderer: (params: ICellRendererParams<ReportKegiatan>) => {
-//         return (
-//           <div className="py-2">
-//             <div className="font-semibold text-gray-800">
-//               {params.data?.nama_pic ?? "-"}
-//             </div>
-
-//             <div className="mt-1 text-xs text-gray-400">
-//               Nomor HP : {params.data?.nomor_hp_pic ?? "-"}
-//             </div>
-//           </div>
-//         );
-//       },
-
-//       autoHeight: true,
-//     },
-
-//     {
-//       headerName: "Video",
-//       field: "video",
-//       minWidth: 160,
-//       maxWidth: 190,
-//       flex: 1,
-//       sortable: false,
-//       filter: false,
-//       cellStyle: {
-//         display: "flex",
-//         alignItems: "center",
-//         justifyContent: "center",
-//       },
-//       cellRenderer: (params: ICellRendererParams<ReportKegiatan>) => {
-//         const videoUrl = params.data?.video;
-
-//         if (!videoUrl?.trim()) {
-//           return (
-//             <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-//               <svg
-//                 xmlns="http://www.w3.org/2000/svg"
-//                 viewBox="0 0 20 20"
-//                 fill="currentColor"
-//                 className="h-4 w-4"
-//                 aria-hidden="true"
-//               >
-//                 <path
-//                   fillRule="evenodd"
-//                   d="M4.47 4.47a.75.75 0 0 1 1.06 0l10 10a.75.75 0 1 1-1.06 1.06l-10-10a.75.75 0 0 1 0-1.06Z"
-//                   clipRule="evenodd"
-//                 />
-//                 <path d="M10 2a8 8 0 1 0 8 8 8 8 0 0 0-8-8Zm0 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Z" />
-//               </svg>
-//               Tidak ada video
-//             </span>
-//           );
-//         }
-
-//         return (
-//           <a
-//             href={videoUrl}
-//             target="_blank"
-//             rel="noopener noreferrer"
-//             aria-label="Lihat video kegiatan"
-//             className="group inline-flex items-center gap-2 rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-600 ring-1 ring-inset ring-rose-200 transition-all duration-200 hover:-translate-y-0.5 hover:bg-rose-600 hover:text-white hover:shadow-md hover:shadow-rose-600/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 dark:bg-rose-500/10 dark:text-rose-400 dark:ring-rose-500/20 dark:hover:bg-rose-600 dark:hover:text-white"
-//           >
-//             <svg
-//               xmlns="http://www.w3.org/2000/svg"
-//               viewBox="0 0 24 24"
-//               fill="none"
-//               stroke="currentColor"
-//               strokeWidth="1.8"
-//               className="h-5 w-5 shrink-0"
-//               aria-hidden="true"
-//             >
-//               <circle cx="12" cy="12" r="9" />
-//               <path d="m10 8 6 4-6 4V8Z" fill="currentColor" stroke="none" />
-//             </svg>
-
-//             <span>Lihat Video</span>
-
-//             <svg
-//               xmlns="http://www.w3.org/2000/svg"
-//               viewBox="0 0 24 24"
-//               fill="none"
-//               stroke="currentColor"
-//               strokeWidth="2"
-//               className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
-//               aria-hidden="true"
-//             >
-//               <path d="M7 17 17 7M7 7h10v10" />
-//             </svg>
-//           </a>
-//         );
-//       },
-//     },
-
-//     {
-//       headerName: "Aksi",
-//       field: "video",
-//       minWidth: 160,
-//       maxWidth: 190,
-//       flex: 1,
-//       sortable: false,
-//       filter: false,
-//       cellStyle: {
-//         display: "flex",
-//         alignItems: "center",
-//         justifyContent: "center",
-//       },
-//       cellRenderer: (params: ICellRendererParams<ReportKegiatan>) => {
-//         const reportKegiatan = params.data;
-
-//         return (
-//           <Link to={`/report-kegiatan/${reportKegiatan?.id}`}>
-//             <Button size="sm">Detail</Button>
-//           </Link>
-//         );
-//       },
-//     },
-//   ];
-
-//   defaultColDef = {
-//     sortable: true,
-//     filter: true,
-//     resizable: true,
-//   };
-
-//   render(): ReactNode {
-//     const { registrasi, loading } = this.state;
-//     return (
-//       <>
-//         <ComponentCard title="Detail Registrasi" className="mb-3">
-//           <h1>Data {registrasi?.nim_mahasiswa}</h1>
-//         </ComponentCard>
-
-//         <ComponentCard title="Report Kegiatan">
-//           {/* Table */}
-//           <AgGridProvider modules={modules}>
-//             <div className="w-full overflow-hidden rounded-lg border border-gray-200">
-//               <div className="h-[650px] w-full">
-//                 <AgGridReact<Registrasi>
-//                   rowData={registrasi?.report_kegiatan}
-//                   columnDefs={this.colDefs}
-//                   defaultColDef={this.defaultColDef}
-//                   loading={loading}
-//                   pagination
-//                   paginationAutoPageSize
-//                   //   quickFilterText={quickFilter}
-//                   animateRows
-//                   suppressCellFocus
-//                 />
-//               </div>
-//             </div>
-//           </AgGridProvider>
-//         </ComponentCard>
-//       </>
-//     );
-//   }
-// }

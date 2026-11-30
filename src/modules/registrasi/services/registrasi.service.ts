@@ -23,7 +23,7 @@ export default async function getRegistrasi(): Promise<Registrasi[]> {
 }
 
 export async function getRegistrasiById(
-  id: string | undefined,
+  id: string | undefined
 ): Promise<Registrasi> {
   const response = await fetch(
     `${import.meta.env.VITE_API_URL}registrasi/${id}`,
@@ -34,14 +34,14 @@ export async function getRegistrasiById(
         Accept: "application/json",
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
-    },
+    }
   );
   const responseBody = await response.json();
   return responseBody.data as Registrasi;
 }
 
 export async function getReportKegiatan(
-  reportKegiatanId: string | undefined,
+  reportKegiatanId: string | undefined
 ): Promise<ReportKegiatan> {
   const response = await fetch(
     `${import.meta.env.VITE_API_URL}report-kegiatan/${reportKegiatanId}`,
@@ -50,7 +50,7 @@ export async function getReportKegiatan(
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
-    },
+    }
   );
   const responseBody = await response.json();
   console.log(responseBody);
@@ -66,7 +66,7 @@ export async function acceptRegistrasi(id: string) {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
-    },
+    }
   );
 
   const repsonseBody = await repsonse.json();
@@ -74,4 +74,23 @@ export async function acceptRegistrasi(id: string) {
     throw repsonseBody;
   }
   return repsonseBody;
+}
+
+export async function approveReport(id: string) {
+  const response = await fetch(
+    `${import.meta.env.VITE_API_URL}approve-report/${id}`,
+    {
+      method: "PUT",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    }
+  );
+
+  const responseBody = await response.json();
+  if (!response.ok) {
+    throw responseBody;
+  }
+  return responseBody;
 }
