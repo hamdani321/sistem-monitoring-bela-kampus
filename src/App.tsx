@@ -28,7 +28,7 @@ import { CreatePortalPage } from "./modules/data_portal/pages/CreatePortalPage";
 import { EditSekolahPage } from "./modules/sekolah/pages/EditSekolahPage";
 import EditTahunAjaranPage from "./modules/tahun_ajaran/pages/EditTahunAjaranPage";
 import KegiatanLaporanPage from "./modules/kegiatan_laporan/pages/KegiatanLaporanPage";
-import FormLaporanPage from "./modules/portal/pages/FormLaporanPage";
+import FormCreateLaporanPage from "./modules/portal/pages/FormCreateLaporanPage";
 export default function App() {
   return (
     <>
@@ -100,7 +100,7 @@ export default function App() {
 
                 <Route
                   path={`/portal/registrasi/:registrasiId/report/create`}
-                  element={<FormLaporanPage />}
+                  element={<FormCreateLaporanPage />}
                 />
 
                 <Route

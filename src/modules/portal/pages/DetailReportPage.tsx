@@ -353,6 +353,188 @@ class DetailReport extends Component<
                 </p>
               )}
             </section>
+
+            {/* Status */}
+            <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              {/*
+    Status Configuration
+  */}
+              {(() => {
+                const statusConfig = {
+                  REVIEW: {
+                    title: "Menunggu Review",
+                    description:
+                      "Laporan kegiatan sedang menunggu pemeriksaan oleh administrator.",
+                    icon: (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        className="h-7 w-7"
+                      >
+                        <circle cx="12" cy="12" r="9" />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M12 7v5l3 2"
+                        />
+                      </svg>
+                    ),
+                    color: "amber",
+                    badge: "Dalam Pemeriksaan",
+                  },
+                  APPROVE: {
+                    title: "Laporan Disetujui",
+                    description:
+                      "Selamat! Laporan kegiatan kamu telah diperiksa dan disetujui oleh administrator.",
+                    icon: (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        className="h-7 w-7"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="m5 12 4 4L19 6"
+                        />
+                        <circle cx="12" cy="12" r="10" />
+                      </svg>
+                    ),
+                    color: "emerald",
+                    badge: "Disetujui",
+                  },
+                  REJECT: {
+                    title: "Laporan Ditolak",
+                    description:
+                      "Laporan kegiatan kamu belum dapat disetujui. Silakan periksa catatan penolakan dari administrator.",
+                    icon: (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        className="h-7 w-7"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="m15 9-6 6m0-6 6 6"
+                        />
+                      </svg>
+                    ),
+                    color: "rose",
+                    badge: "Ditolak",
+                  },
+                };
+
+                const config =
+                  statusConfig[report.status as keyof typeof statusConfig];
+
+                if (!config) return null;
+
+                const styles = {
+                  amber: {
+                    wrapper: "bg-amber-50/70 border-amber-200",
+                    icon: "bg-amber-100 text-amber-600",
+                    badge: "bg-amber-100 text-amber-700 ring-amber-200",
+                    dot: "bg-amber-500",
+                    title: "text-amber-900",
+                    description: "text-amber-800/80",
+                  },
+                  emerald: {
+                    wrapper: "bg-emerald-50/70 border-emerald-200",
+                    icon: "bg-emerald-100 text-emerald-600",
+                    badge: "bg-emerald-100 text-emerald-700 ring-emerald-200",
+                    dot: "bg-emerald-500",
+                    title: "text-emerald-900",
+                    description: "text-emerald-800/80",
+                  },
+                  rose: {
+                    wrapper: "bg-rose-50/70 border-rose-200",
+                    icon: "bg-rose-100 text-rose-600",
+                    badge: "bg-rose-100 text-rose-700 ring-rose-200",
+                    dot: "bg-rose-500",
+                    title: "text-rose-900",
+                    description: "text-rose-800/80",
+                  },
+                };
+
+                const style = styles[config.color as keyof typeof styles];
+
+                return (
+                  <div
+                    className={`rounded-2xl border p-5 sm:p-6 ${style.wrapper}`}
+                  >
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-start gap-4">
+                        <div
+                          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${style.icon}`}
+                        >
+                          {config.icon}
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="mb-1 flex flex-wrap items-center gap-2">
+                            <h2 className={`text-lg font-bold ${style.title}`}>
+                              {config.title}
+                            </h2>
+                          </div>
+
+                          <p
+                            className={`max-w-2xl text-sm leading-6 ${style.description}`}
+                          >
+                            {config.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="shrink-0">
+                        <span
+                          className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-bold ring-1 ${style.badge}`}
+                        >
+                          <span
+                            className={`h-2 w-2 rounded-full ${style.dot}`}
+                          />
+                          {config.badge}
+                        </span>
+                      </div>
+                    </div>
+
+                    {report.status === "REJECT" && (
+                      <div className="mt-5 rounded-xl border border-rose-200 bg-white/80 p-4">
+                        <div className="mb-2 flex items-center gap-2 text-rose-700">
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            className="h-4 w-4"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M12 9v4m0 4h.01M10.3 3.86 1.82 18.5A2 2 0 0 0 3.55 21h16.9a2 2 0 0 0 1.73-2.5L13.7 3.86a2 2 0 0 0-3.4 0Z"
+                            />
+                          </svg>
+                          <h3 className="text-sm font-bold">
+                            Catatan Penolakan
+                          </h3>
+                        </div>
+
+                        <p className="whitespace-pre-line break-words text-sm leading-6 text-slate-600">
+                          {report.message}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+            </section>
           </div>
 
           {/* Informasi laporan */}

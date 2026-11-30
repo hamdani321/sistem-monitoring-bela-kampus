@@ -94,3 +94,32 @@ export async function approveReport(id: string) {
   }
   return responseBody;
 }
+
+export async function rejectReport({
+  id,
+  message,
+}: {
+  id: string;
+  message: string;
+}) {
+  const response = await fetch(
+    `${import.meta.env.VITE_API_URL}reject-report/${id}`,
+    {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        message: message,
+      }),
+    }
+  );
+
+  const responseBody = await response.json();
+  if (!response.ok) {
+    throw responseBody;
+  }
+  return responseBody;
+}

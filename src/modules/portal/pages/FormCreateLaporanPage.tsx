@@ -27,7 +27,7 @@ interface CreateLaporanValidationErrors {
   };
 }
 
-export default function FormLaporanPage() {
+export default function FormCreateLaporanPage() {
   const { registrasiId } = useParams();
   const navigate = useNavigate();
 

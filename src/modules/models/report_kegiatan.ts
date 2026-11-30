@@ -9,8 +9,8 @@ export type ReportKegiatan = {
   nomor_hp_pic: string;
   video: string;
   deskripsi: string;
-  status: "REVIEW" | "APPROVE";
-  note: string;
+  status: "REVIEW" | "APPROVE" | "REJECT";
+  message: string;
   created_at: string;
   updated_at: string;
 

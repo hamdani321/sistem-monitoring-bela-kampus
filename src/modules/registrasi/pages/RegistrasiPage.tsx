@@ -1,6 +1,5 @@
 import { Component } from "react";
 import type { ChangeEvent } from "react";
-
 import Input from "@/components/form/input/InputField";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
@@ -220,7 +219,6 @@ export default class RegistrasiPage extends Component<
         );
       },
     },
-
     {
       headerName: "Status",
       field: "status",
@@ -319,15 +317,15 @@ export default class RegistrasiPage extends Component<
     const { registrasi, quickFilter, loading, error } = this.state;
 
     const totalIndividu = registrasi.filter(
-      (item) => item.tipe?.toLowerCase() === "individu",
+      (item) => item.tipe?.toLowerCase() === "individu"
     ).length;
 
     const totalKelompok = registrasi.filter(
-      (item) => item.tipe?.toLowerCase() === "kelompok",
+      (item) => item.tipe?.toLowerCase() === "kelompok"
     ).length;
 
     const totalPending = registrasi.filter(
-      (item) => item.status?.toLowerCase() === "pending",
+      (item) => item.status?.toLowerCase() === "pending"
     ).length;
 
     return (
