@@ -547,9 +547,22 @@ class DetailReport extends Component<
                       </div>
                     </div>
 
-                    {report.status === "REJECT" && (
-                      <div className="mt-5 rounded-xl border border-rose-200 bg-white/80 p-4">
-                        <div className="mb-2 flex items-center gap-2 text-rose-700">
+                    {(report.status === "REJECT" ||
+                      report.status === "APPROVE") && (
+                      <div
+                        className={`mt-5 rounded-xl border p-4 ${
+                          report.status === "REJECT"
+                            ? "border-rose-200 bg-rose-50"
+                            : "border-emerald-200 bg-emerald-50"
+                        }`}
+                      >
+                        <div
+                          className={`mb-2 flex items-center gap-2 ${
+                            report.status === "REJECT"
+                              ? "text-rose-700"
+                              : "text-emerald-700"
+                          }`}
+                        >
                           <svg
                             viewBox="0 0 24 24"
                             fill="none"
@@ -563,9 +576,8 @@ class DetailReport extends Component<
                               d="M12 9v4m0 4h.01M10.3 3.86 1.82 18.5A2 2 0 0 0 3.55 21h16.9a2 2 0 0 0 1.73-2.5L13.7 3.86a2 2 0 0 0-3.4 0Z"
                             />
                           </svg>
-                          <h3 className="text-sm font-bold">
-                            Catatan Penolakan
-                          </h3>
+
+                          <h3 className="text-sm font-bold">Catatan</h3>
                         </div>
 
                         <p className="whitespace-pre-line break-words text-sm leading-6 text-slate-600">
@@ -573,6 +585,34 @@ class DetailReport extends Component<
                         </p>
                       </div>
                     )}
+
+                    {/* {report.status === "REJECT" ||
+                      (report.status === "APPROVE" && (
+                        <div className="mt-5 rounded-xl border border-rose-200 bg-white/80 p-4">
+                          <div
+                            className={`mb-2 flex items-center gap-2 text-rose-700`}
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                              className="h-4 w-4"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M12 9v4m0 4h.01M10.3 3.86 1.82 18.5A2 2 0 0 0 3.55 21h16.9a2 2 0 0 0 1.73-2.5L13.7 3.86a2 2 0 0 0-3.4 0Z"
+                              />
+                            </svg>
+                            <h3 className="text-sm font-bold">Catatan</h3>
+                          </div>
+
+                          <p className="whitespace-pre-line break-words text-sm leading-6 text-slate-600">
+                            {report.message}
+                          </p>
+                        </div>
+                      ))} */}
                   </div>
                 );
               })()}

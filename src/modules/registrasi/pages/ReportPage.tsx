@@ -4,9 +4,8 @@ import { ReportKegiatan } from "@/modules/models/report_kegiatan";
 import { Component, ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import {
-  approveReport,
   getRegistrasiById,
-  rejectReport,
+  handleReport,
 } from "../services/registrasi.service";
 
 import {
@@ -95,40 +94,23 @@ class Report extends Component<ReportPageProps, ReportPageState> {
   handleSearch = (value: string) => {
     this.setState({ quickFilter: value });
   };
-  handleApprove = async (id: string) => {
-    Swal.fire({
-      title: "Approve report?",
-      showCancelButton: true,
-      confirmButtonText: "Approve",
-    }).then(async (result) => {
-      /* Read more about isConfirmed, isDenied below */
 
-      if (result.isConfirmed) {
-        try {
-          const result = await approveReport(id);
-          Swal.fire({
-            title: "Sukses!",
-            text: result.message,
-            icon: "success",
-          }).then(() => {
-            window.location.reload();
-          });
-        } catch (error: any) {}
-      }
-    });
-  };
-
-  handleReject = async (id: string) => {
+  OnHandleReport = async (
+    id: string,
+    title: string,
+    text: string,
+    status: string
+    // message: string
+  ) => {
     const result = await Swal.fire({
-      title: "Tolak Laporan?",
+      title: title,
       html: `
       <p style="font-size: 13px; color: #64748b; margin-bottom: 18px;">
-        Berikan alasan penolakan agar mahasiswa dapat mengetahui
-        bagian yang perlu diperbaiki.
+        Berikan pesan!
       </p>
       <textarea
         id="reject-message"
-        placeholder="Tuliskan alasan penolakan..."
+        placeholder="Tuliskan pesan..."
         style="
           width: 100%;
           min-height: 120px;
@@ -144,11 +126,11 @@ class Report extends Component<ReportPageProps, ReportPageState> {
         "
       ></textarea>
     `,
-      icon: "warning",
+      icon: "question",
       showCancelButton: true,
-      confirmButtonText: "Ya, Tolak",
+      confirmButtonText: text,
       cancelButtonText: "Batal",
-      confirmButtonColor: "#e11d48",
+      confirmButtonColor: status === "REJECT" ? "#e11d48" : "#09e644",
       cancelButtonColor: "#64748b",
       reverseButtons: true,
       focusCancel: true,
@@ -178,7 +160,7 @@ class Report extends Component<ReportPageProps, ReportPageState> {
     if (result.isConfirmed) {
       try {
         const message = result.value;
-        const response = await rejectReport({ id: id, message: message });
+        const response = await handleReport(id, status, message);
         Swal.fire({
           title: "Sukses!",
           text: response.message,
@@ -573,7 +555,14 @@ class Report extends Component<ReportPageProps, ReportPageState> {
                   type="button"
                   title="Approve"
                   aria-label="Approve"
-                  onClick={() => this.handleApprove(report.id)}
+                  onClick={() =>
+                    this.OnHandleReport(
+                      report.id,
+                      "Approve report?",
+                      "Approve",
+                      "APPROVE"
+                    )
+                  }
                   className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200 transition-all hover:bg-emerald-600 hover:text-white hover:ring-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
                 >
                   <svg
@@ -596,7 +585,15 @@ class Report extends Component<ReportPageProps, ReportPageState> {
                   type="button"
                   title="Reject"
                   aria-label="Reject"
-                  onClick={() => this.handleReject(report.id)}
+                  onClick={() =>
+                    this.OnHandleReport(
+                      report.id,
+                      "Reject report?",
+                      "Reject",
+                      "REJECT"
+                    )
+                  }
+                  // onClick={() => this.handleReject(report.id)}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600 ring-1 ring-rose-200 transition-all hover:bg-rose-600 hover:text-white hover:ring-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
                 >
                   <svg

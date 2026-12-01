@@ -76,48 +76,37 @@ export async function acceptRegistrasi(id: string) {
   return repsonseBody;
 }
 
-export async function approveReport(id: string) {
-  const response = await fetch(
-    `${import.meta.env.VITE_API_URL}approve-report/${id}`,
-    {
-      method: "PUT",
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
-    }
+export async function handleReport(
+  id: string,
+  status: string,
+  message: string
+) {
+  console.log(
+    JSON.stringify({
+      status: status,
+      message: message,
+    })
   );
 
-  const responseBody = await response.json();
-  if (!response.ok) {
-    throw responseBody;
-  }
-  return responseBody;
-}
-
-export async function rejectReport({
-  id,
-  message,
-}: {
-  id: string;
-  message: string;
-}) {
   const response = await fetch(
-    `${import.meta.env.VITE_API_URL}reject-report/${id}`,
+    `${import.meta.env.VITE_API_URL}handle-report/${id}`,
     {
       method: "PUT",
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
         Accept: "application/json",
         "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify({
+        status: status,
         message: message,
       }),
     }
   );
 
   const responseBody = await response.json();
+  console.log(responseBody);
+
   if (!response.ok) {
     throw responseBody;
   }
