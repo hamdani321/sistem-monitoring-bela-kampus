@@ -47,8 +47,6 @@ export default function DataPortalPage() {
 
   const fetchDataPortal = useCallback(async () => {
     const dataPortal = await getDataPortal();
-    console.log(dataPortal);
-
     setPortals(dataPortal.data);
     setIsLoading(false);
   }, []);

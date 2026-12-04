@@ -14,3 +14,9 @@ export type Portal = {
   tahun_ajaran: TahunAjaran | null;
   registrasi?: Registrasi[];
 };
+
+export interface DownloadReport {
+  kode_kelas: string;
+  kode_prodi: string;
+  status: string;
+}

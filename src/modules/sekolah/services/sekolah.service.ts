@@ -24,8 +24,6 @@ export async function getSekolahById(id: string): Promise<FindSekolahResponse> {
     },
   });
   const responseBody: FindSekolahResponse = await response.json();
-  console.log("Hasil Sekolah", responseBody);
-
   return responseBody;
 }
 
@@ -54,7 +52,9 @@ class SekolahAPIResponse {
   message?: string;
   data?: Sekolah;
 }
-export async function createSekolah(sekolah: Sekolah) {
+export async function createSekolah(
+  sekolah: Sekolah
+): Promise<SekolahAPIResponse> {
   const response = await fetch(`${import.meta.env.VITE_API_URL}sekolah`, {
     method: "POST",
     headers: {
@@ -64,6 +64,10 @@ export async function createSekolah(sekolah: Sekolah) {
     body: JSON.stringify(sekolah),
   });
 
-  const responseBody: SekolahAPIResponse = await response.json();
-  return responseBody;
+  const responseBody = await response.json();
+  if (!response.ok) {
+    throw responseBody;
+  }
+
+  return responseBody as SekolahAPIResponse;
 }

@@ -10,3 +10,16 @@ export class Sekolah {
   created_at?: string;
   updated_at?: string;
 }
+
+export interface SekolahValidationErrors {
+  message: string;
+  errors: {
+    nama: string[];
+    npsn: string[];
+    email: string[];
+    telepon: string[];
+    alamat: string[];
+    latitude: string[];
+    longitude: string[];
+  };
+}

@@ -28,7 +28,6 @@ export default class UsersPage extends Component<{}, State> {
   async componentDidMount() {
     try {
       const dataUser = await getUsers();
-      console.log(dataUser);
 
       this.setState({ users: dataUser, loading: false });
     } catch (error) {}
@@ -125,7 +124,7 @@ export default class UsersPage extends Component<{}, State> {
           <div className="flex items-center gap-3 py-2.5">
             <div
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${this.getAvatarColor(
-                name,
+                name
               )}`}
             >
               {this.getInitials(name)}

@@ -53,8 +53,6 @@ export async function getReportKegiatan(
     }
   );
   const responseBody = await response.json();
-  console.log(responseBody);
-
   return responseBody.data;
 }
 
@@ -81,13 +79,6 @@ export async function handleReport(
   status: string,
   message: string
 ) {
-  console.log(
-    JSON.stringify({
-      status: status,
-      message: message,
-    })
-  );
-
   const response = await fetch(
     `${import.meta.env.VITE_API_URL}handle-report/${id}`,
     {
@@ -105,8 +96,6 @@ export async function handleReport(
   );
 
   const responseBody = await response.json();
-  console.log(responseBody);
-
   if (!response.ok) {
     throw responseBody;
   }

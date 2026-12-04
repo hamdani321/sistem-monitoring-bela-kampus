@@ -1,5 +1,7 @@
+import { Kelas } from "@/modules/models/kelas";
 import { Mahasiswa } from "@/modules/models/mahasiswa";
-import { Portal } from "@/modules/models/portal";
+import { DownloadReport, Portal } from "@/modules/models/portal";
+import { Prodi } from "@/modules/models/prodi";
 import { Registrasi } from "@/modules/models/registrasi";
 import { Sekolah } from "@/modules/models/sekolah";
 import { RegistrasiPortal } from "@/modules/types/registrasi-portal";
@@ -21,8 +23,11 @@ interface DetailPortalAPIResponse {
     mahasiswa: Mahasiswa[];
     portal: Portal;
     sekolah: Sekolah[];
+    kelas: Kelas[];
+    prodi: Prodi[];
   };
 }
+
 export async function getPortalById(id: string) {
   const response = await fetch(`${import.meta.env.VITE_API_URL}portal/${id}`, {
     method: "GET",
@@ -45,7 +50,7 @@ export async function getPortalByIdForRegistration(id: string | undefined) {
         "Content-Type": "application/json",
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
-    },
+    }
   );
 
   const responseBody = await response.json();
@@ -85,17 +90,6 @@ export async function createPortal({
     throw responseBody;
   }
   return responseBody;
-
-  // if (response.ok) {
-  //   console.log(responseBody);
-  //   return { success: true, message: "Berhasil simpan data!", icon: "success" };
-  // } else {
-  //   return {
-  //     success: false,
-  //     message: "Gagal simpan data!",
-  //     errors: responseBody.errors,
-  //   };
-  // }
 }
 
 export async function registrasiPortal(dataRegistrasi: RegistrasiPortal) {
@@ -116,7 +110,7 @@ class ReportKegiatanResponse {
 }
 
 export async function getRegistrasi(
-  registrasiId: string | undefined,
+  registrasiId: string | undefined
 ): Promise<ReportKegiatanResponse | null> {
   const response = await fetch(
     `${import.meta.env.VITE_API_URL}registrasi-anggota/${registrasiId}`,
@@ -126,7 +120,7 @@ export async function getRegistrasi(
         Accept: "application/json",
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
-    },
+    }
   );
 
   const responseBody: ReportKegiatanResponse = await response.json();
@@ -135,7 +129,7 @@ export async function getRegistrasi(
 }
 
 export async function createReportKegiatan(
-  payloadReportKegiatan: ReportKegiatanPayload,
+  payloadReportKegiatan: ReportKegiatanPayload
 ) {
   const formData: FormData = new FormData();
   formData.append("nama_pic", payloadReportKegiatan.nama_pic);
@@ -156,7 +150,7 @@ export async function createReportKegiatan(
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: formData,
-    },
+    }
   );
 
   const responseBody = await response.json();
@@ -177,4 +171,20 @@ export async function createReportKegiatan(
   //     icon: "error",
   //   });
   // }
+}
+
+export async function downloadDataPortal(payload: DownloadReport) {
+  // const response = await fetch(
+  //   `${import.meta.env.VITE_API_URL}portal/download`,
+  //   {
+  //     method: "POST",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //       Authorization: `Bearer ${localStorage.getItem("token")}`,
+  //     },
+  //     body: JSON.stringify(payload),
+  //   }
+  // );
+  // const responseBody = await response.json();
+  // console.log(responseBody);
 }

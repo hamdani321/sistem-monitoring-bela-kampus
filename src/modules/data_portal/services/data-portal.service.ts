@@ -28,7 +28,6 @@ export async function activatePortal(id: string) {
   );
 
   const responseBody = await response.json();
-  console.log(responseBody);
 
   if (!response.ok) {
     throw responseBody;

@@ -68,7 +68,6 @@ class DetailReport extends Component<
 
     try {
       const result = await getDataReportKegiatan(this.props.reportKegiatanId);
-      console.log("report ", result);
 
       this.setState({
         report_kegiatan: result ?? null,
@@ -195,8 +194,6 @@ class DetailReport extends Component<
 
     // const fotoUrl = this.getValidUrl(report.foto);
     const fotoUrl = `${import.meta.env.VITE_ASSETS_URL}${report.foto}`;
-    console.log("Foto ", fotoUrl);
-
     const videoUrl = this.getValidUrl(report.video);
     const nomorHp = report.nomor_hp_pic?.trim();
     const whatsappUrl = this.getWhatsAppUrl(nomorHp);

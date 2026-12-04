@@ -56,7 +56,6 @@ export default class RegistrasiPage extends Component<
 
     try {
       const data = await getRegistrasi();
-      console.log("Bnayk : ", data);
 
       this.setState({
         registrasi: data ?? [],

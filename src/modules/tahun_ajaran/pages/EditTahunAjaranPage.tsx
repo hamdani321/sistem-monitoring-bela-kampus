@@ -45,7 +45,6 @@ class EditTahunAjaran extends Component<
   async componentDidMount() {
     try {
       const result = await findTahunAjaran(this.props.id);
-      console.log(result);
 
       this.setState({
         nama: result.data.nama,

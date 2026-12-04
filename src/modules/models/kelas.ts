@@ -3,6 +3,7 @@ import { Prodi } from "./prodi";
 
 export type Kelas = {
   id: string;
+  kode_kelas: string;
   nama: string;
   prodi_id: string;
   dosen_id: string;

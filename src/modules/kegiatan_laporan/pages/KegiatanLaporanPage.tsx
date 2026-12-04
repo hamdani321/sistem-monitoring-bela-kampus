@@ -27,7 +27,6 @@ class KegiatanLaporan extends Component<{}, KegiatanLaporanState> {
 
   async fetchDataKegiatan() {
     const result = await getKegiatan();
-    console.log(result);
 
     this.setState({
       registrasi: result.data.registrasi,

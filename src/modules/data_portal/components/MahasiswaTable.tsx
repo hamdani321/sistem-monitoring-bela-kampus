@@ -189,7 +189,7 @@ export default class MahasiswaTable extends Component<Props, State> {
     return (
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
               <GraduationCap size={27} />
@@ -209,10 +209,10 @@ export default class MahasiswaTable extends Component<Props, State> {
             <Users size={18} />
             {data.length} Mahasiswa
           </div>
-        </div>
+        </div> */}
 
         {/* Statistik */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {/* <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
@@ -252,7 +252,7 @@ export default class MahasiswaTable extends Component<Props, State> {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* Tabel */}
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">

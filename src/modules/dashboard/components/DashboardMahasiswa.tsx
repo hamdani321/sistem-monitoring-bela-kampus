@@ -9,7 +9,6 @@ export default function DashboardMahasiswa() {
   async function fetchData() {
     try {
       const result = await getDataDashboardMahasiswa();
-      console.log(result);
       setPortalActive(result.data.portalActive);
     } catch (error) {}
   }

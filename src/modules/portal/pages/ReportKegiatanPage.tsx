@@ -51,8 +51,6 @@ class ReportKegiatan extends Component<
 
   fetchData = async () => {
     const data = await getRegistrasi(this.props.registrasiId);
-    console.log(data);
-
     this.setState({
       registrasi: data?.data,
       loading: false,

@@ -99,8 +99,6 @@ export default function FormRegistrasiPortalPage() {
     const response = await registrasiPortal(dataRegistrasi);
     if (response.ok) {
       const responseBody = await response.json();
-      console.log(responseBody);
-
       Swal.fire({
         icon: "success",
         title: "Sukses!",

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import ComponentCard from "@/components/common/ComponentCard";
-import { Sekolah } from "@/modules/models/sekolah";
+import { Sekolah, SekolahValidationErrors } from "@/modules/models/sekolah";
 import { createSekolah } from "../services/sekolah.service";
 import Swal from "sweetalert2";
 import ButtonSpinner from "@/components/ui/spinner/ButtonSpinner";
@@ -20,96 +20,49 @@ const initialForm: Sekolah = {
 
 export default function CreateSekolahPage() {
   const [form, setForm] = useState<Sekolah>(initialForm);
-  const [errors, setErrors] = useState<Partial<Record<keyof Sekolah, string>>>(
-    {},
-  );
+  // const [errors, setErrors] = useState<Partial<Record<keyof Sekolah, string>>>(
+  //   {}
+  // );
+  const [errors, setErrors] = useState<SekolahValidationErrors>();
   const [loading, setLoading] = useState(false);
 
+  const inputClass = useMemo(
+    () => (isError: boolean) =>
+      `w-full rounded-xl border ${
+        isError ? "border-red-500" : "border-gray-200"
+      } bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white`,
+    []
+  );
+
   const handleChange = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = event.target;
-
     setForm((prev) => ({
       ...prev,
       [name]: value,
     }));
-
-    setErrors((prev) => ({
-      ...prev,
-      [name]: "",
-    }));
-  };
-
-  const validate = () => {
-    const newErrors: typeof errors = {};
-
-    if (!form.nama.trim()) {
-      newErrors.nama = "Nama sekolah wajib diisi.";
-    }
-
-    if (!form.email.trim()) {
-      newErrors.email = "Email wajib diisi.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      newErrors.email = "Format email tidak valid.";
-    }
-
-    if (!form.alamat.trim()) {
-      newErrors.alamat = "Alamat sekolah wajib diisi.";
-    }
-
-    if (!form.telepon?.trim()) {
-      newErrors.telepon = "Nomor telepon wajib diisi.";
-    }
-
-    if (form.latitude.trim() === "") {
-      newErrors.latitude = "Latitude wajib diisi.";
-    } else if (
-      !Number.isFinite(Number(form.latitude)) ||
-      Number(form.latitude) < -90 ||
-      Number(form.latitude) > 90
-    ) {
-      newErrors.latitude = "Latitude harus antara -90 dan 90.";
-    }
-
-    if (form.longitude.trim() === "") {
-      newErrors.longitude = "Longitude wajib diisi.";
-    } else if (
-      !Number.isFinite(Number(form.longitude)) ||
-      Number(form.longitude) < -180 ||
-      Number(form.longitude) > 180
-    ) {
-      newErrors.longitude = "Longitude harus antara -180 dan 180.";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setLoading(true);
-    if (!validate()) {
-      setLoading(false);
-      return;
-    }
-
-    // Hubungkan ke API Laravel di sini.
-
     try {
-      await createSekolah(form);
+      const result = await createSekolah(form);
       Swal.fire({
         title: "Sukses!",
-        text: "Berhasil tambah sekolah!",
+        text: result.message,
         icon: "success",
       });
+    } catch (error: any) {
+      setErrors(error);
+    } finally {
       setLoading(false);
-    } catch (error) {}
+    }
   };
 
   const handleReset = () => {
     setForm(initialForm);
-    setErrors({});
   };
 
   return (
@@ -134,12 +87,16 @@ export default function CreateSekolahPage() {
               value={form.nama}
               onChange={handleChange}
               placeholder="Masukkan nama sekolah"
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              className={inputClass(errors?.errors?.nama != null)}
             />
 
-            {errors.nama && (
-              <p className="mt-1.5 text-sm text-red-500">{errors.nama}</p>
-            )}
+            {errors?.errors?.nama?.map((message, index) => {
+              return (
+                <p key={index} className="mt-1.5 text-sm text-red-500">
+                  {message}
+                </p>
+              );
+            })}
           </div>
 
           <div>
@@ -157,13 +114,17 @@ export default function CreateSekolahPage() {
               name="npsn"
               value={form.npsn}
               onChange={handleChange}
-              placeholder="Masukkan nama sekolah"
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              placeholder="Masukkan npsn sekolah!"
+              className={inputClass(errors?.errors?.npsn != null)}
             />
 
-            {errors.nama && (
-              <p className="mt-1.5 text-sm text-red-500">{errors.nama}</p>
-            )}
+            {errors?.errors?.npsn?.map((message, index) => {
+              return (
+                <p key={index} className="mt-1.5 text-sm text-red-500">
+                  {message}
+                </p>
+              );
+            })}
           </div>
 
           {/* Email */}
@@ -177,18 +138,22 @@ export default function CreateSekolahPage() {
             </label>
 
             <input
-              type="email"
+              type="text"
               id="email"
               name="email"
               value={form.email}
               onChange={handleChange}
               placeholder="sekolah@email.com"
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              className={inputClass(errors?.errors?.email != null)}
             />
 
-            {errors.email && (
-              <p className="mt-1.5 text-sm text-red-500">{errors.email}</p>
-            )}
+            {errors?.errors?.email?.map((message, index) => {
+              return (
+                <p key={index} className="mt-1.5 text-sm text-red-500">
+                  {message}
+                </p>
+              );
+            })}
           </div>
 
           {/* Telepon */}
@@ -208,12 +173,16 @@ export default function CreateSekolahPage() {
               value={form.telepon}
               onChange={handleChange}
               placeholder="08xxxxxxxxxx"
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              className={inputClass(errors?.errors?.telepon != null)}
             />
 
-            {errors.telepon && (
-              <p className="mt-1.5 text-sm text-red-500">{errors.telepon}</p>
-            )}
+            {errors?.errors?.telepon?.map((message, index) => {
+              return (
+                <p key={index} className="mt-1.5 text-sm text-red-500">
+                  {message}
+                </p>
+              );
+            })}
           </div>
 
           {/* Alamat */}
@@ -233,12 +202,16 @@ export default function CreateSekolahPage() {
               value={form.alamat}
               onChange={handleChange}
               placeholder="Masukkan alamat lengkap sekolah"
-              className="w-full resize-y rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              className={inputClass(errors?.errors?.alamat != null)}
             />
 
-            {errors.alamat && (
-              <p className="mt-1.5 text-sm text-red-500">{errors.alamat}</p>
-            )}
+            {errors?.errors?.alamat?.map((message, index) => {
+              return (
+                <p key={index} className="mt-1.5 text-sm text-red-500">
+                  {message}
+                </p>
+              );
+            })}
           </div>
         </div>
 
@@ -274,12 +247,15 @@ export default function CreateSekolahPage() {
                 value={form.latitude}
                 onChange={handleChange}
                 placeholder="Contoh: -0.3347"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                className={inputClass(errors?.errors?.latitude != null)}
               />
-
-              {errors.latitude && (
-                <p className="mt-1.5 text-sm text-red-500">{errors.latitude}</p>
-              )}
+              {errors?.errors?.latitude?.map((message, index) => {
+                return (
+                  <p key={index} className="mt-1.5 text-sm text-red-500">
+                    {message}
+                  </p>
+                );
+              })}
 
               <p className="mt-1.5 text-xs text-gray-400">
                 Rentang nilai: -90 hingga 90
@@ -306,14 +282,16 @@ export default function CreateSekolahPage() {
                 value={form.longitude}
                 onChange={handleChange}
                 placeholder="Contoh: 101.0250"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                className={inputClass(errors?.errors?.longitude != null)}
               />
 
-              {errors.longitude && (
-                <p className="mt-1.5 text-sm text-red-500">
-                  {errors.longitude}
-                </p>
-              )}
+              {errors?.errors?.longitude?.map((message, index) => {
+                return (
+                  <p key={index} className="mt-1.5 text-sm text-red-500">
+                    {message}
+                  </p>
+                );
+              })}
 
               <p className="mt-1.5 text-xs text-gray-400">
                 Rentang nilai: -180 hingga 180

@@ -4,9 +4,12 @@ import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import BasicMessage from "@/components/ui/messages/BasicMessage";
 import Spinner from "@/components/ui/spinner/Spinner";
-import { Portal as DataPortal } from "@/modules/models/portal";
+import { Portal as DataPortal, DownloadReport } from "@/modules/models/portal";
 import { Sekolah } from "@/modules/models/sekolah";
-import { getPortalById } from "@/modules/portal/services/portal.service";
+import {
+  downloadDataPortal,
+  getPortalById,
+} from "@/modules/portal/services/portal.service";
 import { FormatDate } from "@/modules/utils/date-formatter";
 import {
   AllCommunityModule,
@@ -22,6 +25,8 @@ import "leaflet/dist/leaflet.css";
 import { Registrasi } from "@/modules/models/registrasi";
 import { Mahasiswa } from "@/modules/models/mahasiswa";
 import MahasiswaTable from "../components/MahasiswaTable";
+import { Kelas } from "@/modules/models/kelas";
+import { Prodi } from "@/modules/models/prodi";
 const modules = [AllCommunityModule];
 
 export default function DetailPortalPage() {
@@ -45,6 +50,58 @@ export default function DetailPortalPage() {
   const [error, setError] = useState<string | null>(null);
   const [quickFilter, setQuickFilter] = useState("");
 
+  const [loadingDownload, setLoadingDownload] = useState<boolean>(false);
+
+  // Download
+  const [kelas, setKelas] = useState<Kelas[]>([]);
+  const [prodi, setProdi] = useState<Prodi[]>([]);
+  const [status, setStatus] = useState("");
+
+  const [kodeKelas, setKodeKelas] = useState("");
+  const [kodeProdi, setKodeProdi] = useState("");
+
+  // Download End
+
+  const handleDownload = async () => {
+    setLoadingDownload(true);
+    try {
+      const params = new URLSearchParams({
+        kode_prodi: kodeProdi,
+        kode_kelas: kodeKelas,
+        status: status,
+        portal_id: id ?? "",
+      });
+
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}portal/download?${params.toString()}`,
+        {
+          method: "GET",
+          headers: {
+            // Accept: "application/json",
+            Accept: `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`,
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }
+      );
+      if (!response.ok) {
+        throw new Error("Gagal mengunduh data mahasiswa");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `data-mahasiswa-${Date.now()}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+    } finally {
+      setLoadingDownload(false);
+    }
+  };
+
   // =========================================================
   // LOAD DATA
   // =========================================================
@@ -60,18 +117,15 @@ export default function DetailPortalPage() {
       setLoading(true);
       setError(null);
 
-      const [portalResponse] = await Promise.all([
-        getPortalById(id),
-        // getSekolah(),
-      ]);
+      const [portalResponse] = await Promise.all([getPortalById(id)]);
       console.log(portalResponse);
 
       setPortal(portalResponse.data.portal);
       setSekolah(portalResponse.data.sekolah);
       setMahasiswa(portalResponse.data.mahasiswa);
-      // setSekolah(sekolahResponse.data ?? []);
+      setKelas(portalResponse.data.kelas);
+      setProdi(portalResponse.data.prodi);
     } catch (error) {
-      console.error("Gagal mengambil detail portal:", error);
       setError("Terjadi kesalahan saat mengambil data portal.");
     } finally {
       setLoading(false);
@@ -168,7 +222,7 @@ export default function DetailPortalPage() {
         flex: 0.9,
         minWidth: 140,
         cellRenderer: (
-          params: ICellRendererParams<(typeof registrasi)[number]>,
+          params: ICellRendererParams<(typeof registrasi)[number]>
         ) => (
           <span className="font-medium text-gray-700 dark:text-gray-300">
             {params.data?.nim_mahasiswa ?? "-"}
@@ -185,7 +239,7 @@ export default function DetailPortalPage() {
         flex: 0.9,
         minWidth: 150,
         cellRenderer: (
-          params: ICellRendererParams<(typeof registrasi)[number]>,
+          params: ICellRendererParams<(typeof registrasi)[number]>
         ) => {
           const jenisKelamin = params.data?.mahasiswa?.jenis_kelamin;
 
@@ -210,7 +264,7 @@ export default function DetailPortalPage() {
         flex: 0.8,
         minWidth: 130,
         cellRenderer: (
-          params: ICellRendererParams<(typeof registrasi)[number]>,
+          params: ICellRendererParams<(typeof registrasi)[number]>
         ) => {
           const tipe = params.data?.tipe;
 
@@ -246,7 +300,7 @@ export default function DetailPortalPage() {
         flex: 0.8,
         minWidth: 130,
         cellRenderer: (
-          params: ICellRendererParams<(typeof registrasi)[number]>,
+          params: ICellRendererParams<(typeof registrasi)[number]>
         ) => {
           const sekolah = params.data?.sekolah;
 
@@ -275,7 +329,7 @@ export default function DetailPortalPage() {
         },
       },
     ],
-    [],
+    []
   );
 
   // =========================================================
@@ -291,7 +345,7 @@ export default function DetailPortalPage() {
       autoHeaderHeight: true,
       floatingFilter: false,
     }),
-    [],
+    []
   );
 
   // =========================================================
@@ -521,6 +575,164 @@ export default function DetailPortalPage() {
         </div>
       </ComponentCard>
 
+      {/* Download */}
+
+      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        {/* Header */}
+        <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-4">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              className="size-5"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"
+              />
+            </svg>
+          </div>
+
+          <div>
+            <h2 className="text-base font-bold text-gray-800">
+              Download Data Mahasiswa
+            </h2>
+            <p className="mt-0.5 text-xs text-gray-500">
+              Pilih data yang ingin kamu unduh
+            </p>
+          </div>
+        </div>
+
+        {/* Filter */}
+        <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Kelas */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-gray-700">
+              Kelas
+            </label>
+
+            <select
+              onChange={(event) => setKodeKelas(event.target.value)}
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+            >
+              <option value="">Pilih kelas</option>
+              {kelas.map((item) => (
+                <option key={item.id} value={item.kode_kelas}>
+                  {item.nama}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Prodi */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-gray-700">
+              Program Studi
+            </label>
+
+            <select
+              onChange={(event) => setKodeProdi(event.target.value)}
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+            >
+              <option value="">Pilih program studi</option>
+              {prodi.map((item) => (
+                <option key={item.id} value={item.kode_prodi}>
+                  {item.nama}
+                </option>
+              ))}
+              {/* {prodiList.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.nama}
+                </option>
+              ))} */}
+            </select>
+          </div>
+
+          {/* Tahun Ajaran */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-gray-700">
+              Status Registrasi
+            </label>
+
+            <select
+              onChange={(e) => setStatus(e.target.value)}
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+            >
+              <option>Pilih Status</option>
+              <option value="Belum Registrasi">Belum Registrasi</option>
+              <option value="Sudah Registrasi">Sudah Registrasi</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex flex-col justify-between gap-3 border-t border-gray-100 bg-gray-50/70 px-5 py-4 sm:flex-row sm:items-center">
+          <p className="text-xs text-gray-500">
+            <span className="font-medium text-gray-700">Format:</span> Excel
+            (.xlsx)
+          </p>
+
+          <button
+            type="button"
+            onClick={handleDownload}
+            disabled={loadingDownload}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-gray-300 disabled:shadow-none"
+          >
+            {loadingDownload ? (
+              <>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="size-4 animate-spin"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="9"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    className="opacity-25"
+                  />
+                  <path
+                    d="M21 12a9 9 0 0 0-9-9"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    className="opacity-90"
+                  />
+                </svg>
+                Sedang Download...
+              </>
+            ) : (
+              <>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  className="size-4"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"
+                  />
+                </svg>
+                Download Excel
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* End Download */}
+
       {/* =====================================================
           Mahasiswa MAP
       ===================================================== */}
@@ -551,7 +763,7 @@ export default function DetailPortalPage() {
 
             {sekolah.map((item) => {
               const sudahDipakai = portal?.registrasi?.some(
-                (itemRegistrasi) => itemRegistrasi.sekolah_id == item.id,
+                (itemRegistrasi) => itemRegistrasi.sekolah_id == item.id
               );
 
               const latitude = Number(item.latitude);
@@ -568,14 +780,58 @@ export default function DetailPortalPage() {
                   position={[latitude, longitude]}
                 >
                   <Popup>
-                    <div className="min-w-[180px]">
-                      <p className="text-sm font-semibold text-gray-800">
-                        {item.nama}
-                      </p>
+                    <div className="w-[220px] font-sans text-gray-700">
+                      {/* Header */}
+                      <div className="mb-2 flex items-start justify-between gap-2">
+                        <h3 className="text-sm font-bold leading-snug text-gray-900">
+                          {item.nama}
+                        </h3>
 
-                      <p className="mt-1 text-xs text-gray-500">
-                        {latitude}, {longitude}
-                      </p>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            sudahDipakai
+                              ? "bg-red-100 text-red-700"
+                              : "bg-blue-100 text-blue-700"
+                          }`}
+                        >
+                          {sudahDipakai ? "Dikunjungi" : "Belum"}
+                        </span>
+                      </div>
+
+                      {/* Informasi */}
+                      <div className="space-y-1.5 border-t border-gray-100 pt-2">
+                        <div className="flex gap-2 text-xs">
+                          <span className="w-12 shrink-0 text-gray-400">
+                            Nomor
+                          </span>
+                          <span className="break-words font-medium">
+                            {item.telepon || "-"}
+                          </span>
+                        </div>
+
+                        <div className="flex gap-2 text-xs">
+                          <span className="w-12 shrink-0 text-gray-400">
+                            Email
+                          </span>
+                          <span className="break-all font-medium">
+                            {item.email || "-"}
+                          </span>
+                        </div>
+
+                        <div className="flex gap-2 text-xs">
+                          <span className="w-12 shrink-0 text-gray-400">
+                            Lokasi
+                          </span>
+                          <span className="break-words text-gray-500">
+                            {latitude}, {longitude}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Footer */}
+                      <div className="mt-2 border-t border-gray-100 pt-1.5 text-[10px] text-gray-400">
+                        ID: {item.id}
+                      </div>
                     </div>
                   </Popup>
                 </Marker>
