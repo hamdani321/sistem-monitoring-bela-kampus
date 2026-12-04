@@ -1,6 +1,6 @@
 import { Kelas } from "@/modules/models/kelas";
 import { Mahasiswa } from "@/modules/models/mahasiswa";
-import { DownloadReport, Portal } from "@/modules/models/portal";
+import { Portal } from "@/modules/models/portal";
 import { Prodi } from "@/modules/models/prodi";
 import { Registrasi } from "@/modules/models/registrasi";
 import { Sekolah } from "@/modules/models/sekolah";
@@ -171,20 +171,4 @@ export async function createReportKegiatan(
   //     icon: "error",
   //   });
   // }
-}
-
-export async function downloadDataPortal(payload: DownloadReport) {
-  // const response = await fetch(
-  //   `${import.meta.env.VITE_API_URL}portal/download`,
-  //   {
-  //     method: "POST",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //       Authorization: `Bearer ${localStorage.getItem("token")}`,
-  //     },
-  //     body: JSON.stringify(payload),
-  //   }
-  // );
-  // const responseBody = await response.json();
-  // console.log(responseBody);
 }

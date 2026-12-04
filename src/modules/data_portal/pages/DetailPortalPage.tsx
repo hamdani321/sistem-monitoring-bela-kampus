@@ -4,12 +4,9 @@ import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import BasicMessage from "@/components/ui/messages/BasicMessage";
 import Spinner from "@/components/ui/spinner/Spinner";
-import { Portal as DataPortal, DownloadReport } from "@/modules/models/portal";
+import { Portal as DataPortal } from "@/modules/models/portal";
 import { Sekolah } from "@/modules/models/sekolah";
-import {
-  downloadDataPortal,
-  getPortalById,
-} from "@/modules/portal/services/portal.service";
+import { getPortalById } from "@/modules/portal/services/portal.service";
 import { FormatDate } from "@/modules/utils/date-formatter";
 import {
   AllCommunityModule,

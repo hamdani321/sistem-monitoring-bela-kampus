@@ -6,14 +6,7 @@ import {
   type RowStyle,
 } from "ag-grid-community";
 import { AgGridProvider, AgGridReact } from "ag-grid-react";
-import {
-  Search,
-  Users,
-  GraduationCap,
-  AlertTriangle,
-  Mail,
-  UserRound,
-} from "lucide-react";
+import { Search, Mail, UserRound } from "lucide-react";
 import { Mahasiswa } from "@/modules/models/mahasiswa";
 import Badge from "@/components/ui/badge/Badge";
 
@@ -180,11 +173,11 @@ export default class MahasiswaTable extends Component<Props, State> {
       )
     );
 
-    const mahasiswaBermasalah = data.filter(
-      (mahasiswa) =>
-        (mahasiswa.registrasi?.length ?? 0) > 1 ||
-        (mahasiswa.registrasi_anggota?.length ?? 0) > 1
-    ).length;
+    // const mahasiswaBermasalah = data.filter(
+    //   (mahasiswa) =>
+    //     (mahasiswa.registrasi?.length ?? 0) > 1 ||
+    //     (mahasiswa.registrasi_anggota?.length ?? 0) > 1
+    // ).length;
 
     return (
       <div className="space-y-6">
