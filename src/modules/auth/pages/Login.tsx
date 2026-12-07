@@ -190,7 +190,7 @@ export default function Login() {
                 htmlFor="identifier"
                 className="mb-2 block text-sm font-semibold text-slate-700"
               >
-                Email atau NIM
+                Email
               </label>
 
               <div className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">

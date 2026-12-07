@@ -117,6 +117,11 @@ export default function TahunAjaranPage() {
         flex: 0.8,
         minWidth: 130,
         cellClass: "font-medium text-gray-700",
+        cellStyle: {
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        },
       },
       {
         headerName: "Tipe Semester",
@@ -150,6 +155,11 @@ export default function TahunAjaranPage() {
         field: "created_at",
         flex: 1,
         minWidth: 160,
+        cellStyle: {
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        },
         valueFormatter: (params) => {
           if (!params.value) return "-";
 
@@ -164,36 +174,50 @@ export default function TahunAjaranPage() {
           }).format(date);
         },
       },
+
       {
         headerName: "Aksi",
-        width: 125,
-        minWidth: 125,
-        maxWidth: 125,
+        width: 130,
+        minWidth: 130,
+        maxWidth: 130,
         sortable: false,
         filter: false,
         resizable: false,
         pinned: "right",
         cellStyle: aksiCellStyle,
-        cellRenderer: (params: ICellRendererParams<DataTahunAjaran>) => (
-          <Link to={`/tahun-ajaran/${params.data?.id}`}>
-            <span className="inline-flex items-center gap-1.5">
-              Detail
+        cellRenderer: (params: ICellRendererParams<DataTahunAjaran>) => {
+          const id = params.data?.id;
+
+          if (!id) return null;
+
+          return (
+            <Link
+              to={`/tahun-ajaran/${id}`}
+              className="group inline-flex items-center gap-2 rounded-lg border border-indigo-100 bg-indigo-50/70 px-3 py-1.5 text-xs font-semibold text-indigo-600 transition-all duration-200 hover:border-indigo-200 hover:bg-indigo-600 hover:text-white hover:shadow-md hover:shadow-indigo-200/50 active:scale-95"
+            >
               <svg
-                className="h-4 w-4"
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
               >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  d="m9 18 6-6-6-6"
+                  d="M15 12H3m12 0-4-4m4 4-4 4"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M13 5h5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"
                 />
               </svg>
-            </span>
-          </Link>
-        ),
+
+              <span>Detail</span>
+            </Link>
+          );
+        },
       },
     ],
     []

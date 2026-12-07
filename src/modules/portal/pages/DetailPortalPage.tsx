@@ -63,7 +63,6 @@ export default function DetailPortalPage() {
       setSekolah(portalResponse.data.sekolah);
       // setSekolah(sekolahResponse.data ?? []);
     } catch (error) {
-      console.error("Gagal mengambil detail portal:", error);
       setError("Terjadi kesalahan saat mengambil data portal.");
     } finally {
       setLoading(false);

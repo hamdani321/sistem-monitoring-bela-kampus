@@ -147,7 +147,6 @@ export default function TabelAnggotaRegistrasi({
                       <button
                         type="button"
                         aria-label={`Aksi untuk ${m.mahasiswa.nama}`}
-                        onClick={() => console.log("Mahasiswa:", m)}
                         className="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
                       >
                         <MoreHorizontal size={20} />

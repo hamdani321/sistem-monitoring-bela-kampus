@@ -71,50 +71,206 @@ class ReportKegiatan extends Component<
       sortable: false,
       filter: false,
       resizable: false,
+      autoHeight: true,
       valueGetter: (params) => (params.node?.rowIndex ?? 0) + 1,
       cellStyle: {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
+        paddingTop: "8px",
+        paddingBottom: "8px",
       },
     },
-
     {
       field: "mahasiswa.nama",
-      headerName: "Nama",
+      headerName: "Nama Mahasiswa",
       flex: 1.3,
-      minWidth: 200,
+      minWidth: 220,
+      autoHeight: true,
+      cellStyle: {
+        paddingTop: "8px",
+        paddingBottom: "8px",
+      },
+      cellRenderer: (params: ICellRendererParams) => {
+        const nama = params.data?.mahasiswa?.nama ?? "-";
+        const initials = nama
+          .split(" ")
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((word: string) => word.charAt(0).toUpperCase())
+          .join("");
+
+        return (
+          <div className="flex h-full items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-bold text-white shadow-sm">
+              {initials || "?"}
+            </div>
+
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-slate-800">
+                {nama}
+              </p>
+              <p className="text-xs text-slate-400">Mahasiswa</p>
+            </div>
+          </div>
+        );
+      },
     },
     {
       field: "mahasiswa.nim",
       headerName: "NIM",
       flex: 0.8,
-      minWidth: 140,
+      minWidth: 150,
+      cellStyle: {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        paddingTop: "8px",
+        paddingBottom: "8px",
+      },
+      autoHeight: true,
+      cellRenderer: (params: ICellRendererParams) => {
+        const nim = params.value ?? "-";
+
+        return (
+          <div className="flex h-full items-center">
+            <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs font-semibold tracking-wide text-slate-600">
+              {nim}
+            </span>
+          </div>
+        );
+      },
     },
     {
       field: "mahasiswa.email",
       headerName: "Email",
       flex: 1.3,
-      minWidth: 220,
+      autoHeight: true,
+      minWidth: 230,
+      cellStyle: {
+        paddingTop: "8px",
+        paddingBottom: "8px",
+      },
+      cellRenderer: (params: ICellRendererParams) => {
+        const email = params.value ?? "-";
+        return (
+          <div className="flex h-full min-w-0 items-center gap-2.5">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
+              <svg
+                className="size-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="m3 7 9 6 9-6"
+                />
+              </svg>
+            </div>
+
+            <span className="truncate text-sm text-slate-600" title={email}>
+              {email}
+            </span>
+          </div>
+        );
+      },
     },
     {
       field: "mahasiswa.jenis_kelamin",
       headerName: "Jenis Kelamin",
       flex: 0.8,
-      minWidth: 140,
+      minWidth: 160,
+      sortable: true,
+      autoHeight: true,
+      filter: true,
+      cellStyle: {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      },
       valueFormatter: (params) => {
         switch (params.value) {
           case "L":
             return "Laki-laki";
-
           case "P":
             return "Perempuan";
-
           default:
             return params.value ?? "-";
         }
       },
+      cellRenderer: (params: ICellRendererParams) => {
+        const value = params.value;
+
+        if (value === "Laki-Laki") {
+          return (
+            <div className="flex h-full items-center">
+              <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
+                <span className="size-1.5 rounded-full bg-blue-500" />
+                Laki-laki
+              </span>
+            </div>
+          );
+        }
+
+        if (value === "Perempuan") {
+          return (
+            <div className="flex h-full items-center">
+              <span className="inline-flex items-center gap-2 rounded-full border border-pink-100 bg-pink-50 px-3 py-1.5 text-xs font-semibold text-pink-700">
+                <span className="size-1.5 rounded-full bg-pink-500" />
+                Perempuan
+              </span>
+            </div>
+          );
+        }
+
+        return (
+          <div className="flex h-full items-center">
+            <span className="text-sm text-slate-400">{value ?? "-"}</span>
+          </div>
+        );
+      },
     },
+
+    // {
+    //   field: "mahasiswa.nama",
+    //   headerName: "Nama",
+    //   flex: 1.3,
+    //   minWidth: 200,
+    // },
+    // {
+    //   field: "mahasiswa.nim",
+    //   headerName: "NIM",
+    //   flex: 0.8,
+    //   minWidth: 140,
+    // },
+    // {
+    //   field: "mahasiswa.email",
+    //   headerName: "Email",
+    //   flex: 1.3,
+    //   minWidth: 220,
+    // },
+    // {
+    //   field: "mahasiswa.jenis_kelamin",
+    //   headerName: "Jenis Kelamin",
+    //   flex: 0.8,
+    //   minWidth: 140,
+    //   valueFormatter: (params) => {
+    //     switch (params.value) {
+    //       case "L":
+    //         return "Laki-laki";
+
+    //       case "P":
+    //         return "Perempuan";
+
+    //       default:
+    //         return params.value ?? "-";
+    //     }
+    //   },
+    // },
   ];
 
   colDefsReportKegiatan: ColDef<DataReportKegiatan>[] = [
@@ -265,7 +421,7 @@ class ReportKegiatan extends Component<
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="text-xl font-bold tracking-tight text-gray-900">
-                Detail Registrasi
+                Detail Registrasi Bela Kampus
               </h2>
               <p className="mt-1 text-sm text-gray-500">
                 Informasi portal dan data registrasi Bela Kampus.

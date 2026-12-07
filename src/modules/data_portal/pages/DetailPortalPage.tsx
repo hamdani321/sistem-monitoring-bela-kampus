@@ -115,7 +115,6 @@ export default function DetailPortalPage() {
       setError(null);
 
       const [portalResponse] = await Promise.all([getPortalById(id)]);
-      console.log(portalResponse);
 
       setPortal(portalResponse.data.portal);
       setSekolah(portalResponse.data.sekolah);

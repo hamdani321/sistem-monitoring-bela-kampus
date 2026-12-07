@@ -174,7 +174,9 @@ class KegiatanLaporan extends Component<{}, KegiatanLaporanState> {
                 <p className="mt-4 text-sm font-medium text-slate-500">
                   Total Kegiatan
                 </p>
-                <h2 className="mt-1 text-3xl font-bold text-slate-800">128</h2>
+                <h2 className="mt-1 text-3xl font-bold text-slate-800">
+                  {registrasi.length + registrasiAnggota.length}
+                </h2>
                 <p className="mt-2 text-xs text-slate-400">
                   Seluruh kegiatan terdaftar
                 </p>
@@ -204,7 +206,9 @@ class KegiatanLaporan extends Component<{}, KegiatanLaporanState> {
                 <p className="mt-4 text-sm font-medium text-slate-500">
                   Kegiatan Selesai
                 </p>
-                <h2 className="mt-1 text-3xl font-bold text-slate-800">86</h2>
+                <h2 className="mt-1 text-3xl font-bold text-slate-800">
+                  {registrasi.filter((item) => item.status == "Approve").length}
+                </h2>
                 <p className="mt-2 text-xs text-slate-400">
                   67% dari total kegiatan
                 </p>
